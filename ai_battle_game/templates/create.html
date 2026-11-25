@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>캐릭터 생성</title>
+    <style>
+        body { font-family: sans-serif; max-width: 600px; margin: 40px auto; padding: 0 20px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; }
+        input[type="text"], textarea { width: 100%; padding: 8px; box-sizing: border-box; }
+        button { padding: 12px 24px; background: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+    </style>
+</head>
+<body>
+    <h1>✨ 새 캐릭터 생성</h1>
+    <form method="POST" enctype="multipart/form-data">
+        <div class="form-group">
+            <label>캐릭터 이름</label>
+            <input type="text" name="name" required placeholder="예: 심연의 검사 카인">
+        </div>
+
+        <div class="form-group">
+            <label>캐릭터 이미지 업로드</label>
+            <input type="file" name="image" accept="image/*">
+        </div>
+
+        <div class="form-group">
+            <label>캐릭터 서사 (배경 설정 및 특징)</label>
+            <textarea name="lore" rows="5" required placeholder="캐릭터의 과거, 성격, 전투 스타일, 약점 등을 자세히 적을수록 AI가 정교하게 판정합니다."></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>스킬 1</label>
+            <input type="text" name="skill1" required placeholder="스킬 이름과 효과를 입력하세요">
+        </div>
+        <div class="form-group">
+            <label>스킬 2</label>
+            <input type="text" name="skill2" required placeholder="스킬 이름과 효과를 입력하세요">
+        </div>
+        <div class="form-group">
+            <label>스킬 3</label>
+            <input type="text" name="skill3" required placeholder="스킬 이름과 효과를 입력하세요">
+        </div>
+        <div class="form-group">
+            <label>스킬 4</label>
+            <input type="text" name="skill4" required placeholder="스킬 이름과 효과를 입력하세요">
+        </div>
+
+        <button type="submit">캐릭터 저장하기</button>
+        <a href="{{ url_for('index') }}" style="margin-left: 15px;">취소</a>
+    </form>
+</body>
+</html>

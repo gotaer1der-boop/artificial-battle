@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>1:1 AI 전투</title>
+    <style>
+        body { font-family: sans-serif; max-width: 800px; margin: 40px auto; padding: 0 20px; }
+        .versus-box { display: flex; justify-content: space-between; background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+        .fighter { width: 45%; text-align: center; }
+        .fighter img { width: 150px; height: 150px; object-fit: cover; border-radius: 50%; }
+        .log-box { background: #222; color: #f1f1f1; padding: 25px; border-radius: 8px; line-height: 1.7; white-space: pre-line; }
+        .winner-banner { background: #ffc107; color: #000; text-align: center; padding: 15px; font-size: 1.4em; font-weight: bold; border-radius: 8px; margin-bottom: 20px; }
+        button { padding: 12px 24px; background: #dc3545; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+    </style>
+</head>
+<body>
+    {% if not battle_done %}
+        <h1>⚔️ 전투 출전 준비</h1>
+        <form method="POST" onsubmit="return validateSkills()">
+            <label><strong>1. 출전할 내 캐릭터 선택:</strong></label><br><br>
+            <select id="charSelect" name="my_char_id" onchange="updateSkills()" style="padding: 8px; width: 100%; margin-bottom: 20px;">
+                {% for char in my_characters %}
+                    <option value="{{ char.id }}" 
+                            data-s1="{{ char.skill1 }}" 
+                            data-s2="{{ char.skill2 }}" 
+                            data-s3="{{ char.skill3 }}" 
+                            data-s4="{{ char.skill4 }}">
+                        {{ char.name }} ({{ char.wins }}승 {{ char.losses }}패)
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label><strong>2. 전투에 사용할 스킬 2개 선택:</strong></label>
+            <div id="skillCheckboxes" style="margin: 15px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px;">
+                <!-- 자바스크립트로 선택된 캐릭터의 스킬 4개 렌더링 -->
+            </div>
+
+            <button type="submit">무작위 상대와 전투 시작!</button>
+            <a href="{{ url_for('index') }}" style="margin-left: 15px;">돌아가기</a>
+        </form>
+
+        <script>
+            function updateSkills() {
+                const select = document.getElementById('charSelect');
+                const option = select.options[select.selectedIndex];
+                const container = document.getElementById('skillCheckboxes');
+                
+                const skills = [
+                    option.getAttribute('data-s1'),
+                    option.getAttribute('data-s2'),
+                    option.getAttribute('data-s3'),
+                    option.getAttribute('data-s4')
+                ];
+
+                container.innerHTML = '';
+                skills.forEach((skill) => {
+                    container.innerHTML += `
+                        <label style="display:block; margin-bottom: 8px; cursor:pointer;">
+                            <input type="checkbox" name="skills" value="${skill}" onclick="limitCheck(this)"> ${skill}
+                        </label>
+                    `;
+                });
+            }
+
+            function limitCheck(checkbox) {
+                const checked = document.querySelectorAll('input[name="skills"]:checked');
+                if (checked.length > 2) {
+                    alert("스킬은 최대 2개까지만 선택할 수 있습니다.");
+                    checkbox.checked = false;
+                }
+            }
+
+            function validateSkills() {
+                const checked = document.querySelectorAll('input[name="skills"]:checked');
+                if (checked.length !== 2) {
+                    alert("반드시 2개의 스킬을 선택해야 전투를 시작할 수 있습니다!");
+                    return false;
+                }
+                return true;
+            }
+
+            // 페이지 로드 시 첫 번째 캐릭터 스킬 표시
+            window.onload = updateSkills;
+        </script>
+
+    {% else %}
+        <h1>🔥 전투 결과</h1>
+        <div class="winner-banner">
+            🏆 승자: {{ winner_name }} 🏆
+            <div style="font-size: 0.7em; margin-top: 6px;">
+                승자 +{{ winner_delta }} ELO / 패자 {{ loser_delta }} ELO
+            </div>
+        </div>
+
+        <div class="versus-box">
+            <div class="fighter">
+                <h3>[나] {{ my_char.name }}</h3>
+                {% if my_char.image_filename %}
+                    <img src="{{ url_for('static', filename='uploads/' + my_char.image_filename) }}">
+                {% endif %}
+                <p><strong>사용 스킬:</strong><br>{{ my_skills[0] }}<br>{{ my_skills[1] }}</p>
+            </div>
+            <div style="align-self: center; font-size: 2em; font-weight: bold;">VS</div>
+            <div class="fighter">
+                <h3>[상대] {{ opponent.name }}</h3>
+                {% if opponent.image_filename %}
+                    <img src="{{ url_for('static', filename='uploads/' + opponent.image_filename) }}">
+                {% endif %}
+                <p><strong>사용 스킬:</strong><br>{{ opp_skills[0] }}<br>{{ opp_skills[1] }}</p>
+            </div>
+        </div>
+
+        <h3>📜 AI 심판 전투 로그</h3>
+        <div class="log-box">{{ battle_log }}</div>
+
+        <div style="margin-top: 20px;">
+            <a href="{{ url_for('battle') }}"><button>다시 전투하기</button></a>
+            <a href="{{ url_for('index') }}" style="margin-left: 15px;">홈으로 돌아가기</a>
+        </div>
+    {% endif %}
+</body>
+</html>
