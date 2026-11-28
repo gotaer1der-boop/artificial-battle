@@ -2,52 +2,249 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <title>캐릭터 생성</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>캐릭터 생성 — AI 캐릭터 배틀 아레나</title>
     <style>
-        body { font-family: sans-serif; max-width: 600px; margin: 40px auto; padding: 0 20px; }
-        .form-group { margin-bottom: 15px; }
-        label { display: block; font-weight: bold; margin-bottom: 5px; }
-        input[type="text"], textarea { width: 100%; padding: 8px; box-sizing: border-box; }
-        button { padding: 12px 24px; background: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --surface-2: #273549;
+            --border: #334155;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-2: #6366f1;
+            --success: #22c55e;
+        }
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+            background: radial-gradient(circle at top, #172554 0%, var(--bg) 52%);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 740px;
+            margin: 36px auto 64px;
+            padding: 0 20px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 20px 24px;
+            background: rgba(30, 41, 59, 0.85);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+            margin-bottom: 24px;
+        }
+        .brand {
+            margin: 0;
+            font-size: 1.45rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+        .form-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 26px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24);
+        }
+        .block-title {
+            margin: 0 0 14px;
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--accent);
+        }
+        .divider {
+            border: none;
+            border-top: 1px solid var(--border);
+            margin: 24px 0;
+        }
+        .form-group {
+            margin-bottom: 18px;
+        }
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+        label {
+            display: block;
+            font-weight: 700;
+            font-size: 0.92rem;
+            margin-bottom: 7px;
+            color: #e2e8f0;
+        }
+        .hint {
+            display: block;
+            font-size: 0.82rem;
+            color: var(--muted);
+            margin-top: 5px;
+        }
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+            outline: none;
+        }
+        input[type="text"]::placeholder,
+        textarea::placeholder {
+            color: #64748b;
+        }
+        input[type="text"]:focus,
+        textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+        }
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+        input[type="file"] {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px dashed #475569;
+            background: var(--surface-2);
+            color: var(--muted);
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        input[type="file"]::file-selector-button {
+            margin-right: 12px;
+            padding: 7px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            font-weight: 600;
+            cursor: pointer;
+            transition: border-color 0.15s ease;
+        }
+        input[type="file"]::file-selector-button:hover {
+            border-color: var(--accent);
+        }
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+        .actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 26px;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 22px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.15s ease, filter 0.15s ease, border-color 0.15s ease;
+        }
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+        .btn-submit {
+            background: linear-gradient(135deg, #10b981, var(--success));
+            color: #06281e;
+        }
+        .btn-submit:hover {
+            filter: brightness(1.06);
+        }
+        .btn-ghost {
+            background: var(--surface-2);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        .btn-ghost:hover {
+            border-color: #64748b;
+        }
+        @media (max-width: 600px) {
+            .header { padding: 16px; }
+            .form-panel { padding: 18px; }
+            .skills-grid { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
 <body>
-    <h1>✨ 새 캐릭터 생성</h1>
-    <form method="POST" enctype="multipart/form-data">
+<div class="container">
+    <header class="header">
+        <h1 class="brand">✨ 새 캐릭터 생성</h1>
+        <a href="{{ url_for('index') }}" class="btn btn-ghost">홈으로</a>
+    </header>
+
+    <form method="POST" enctype="multipart/form-data" class="form-panel">
+        <h2 class="block-title">기본 정보 및 외형</h2>
+
         <div class="form-group">
-            <label>캐릭터 이름</label>
-            <input type="text" name="name" required placeholder="예: 심연의 검사 카인">
+            <label for="char-name">캐릭터 이름</label>
+            <input id="char-name" type="text" name="name" required placeholder="예: 심연의 검사 카인">
         </div>
 
         <div class="form-group">
-            <label>캐릭터 이미지 업로드</label>
-            <input type="file" name="image" accept="image/*">
+            <label for="char-image">캐릭터 이미지 업로드</label>
+            <input id="char-image" type="file" name="image" accept="image/*">
+            <span class="hint">JPG, PNG, WEBP 등 이미지 파일을 선택할 수 있습니다. (선택 사항)</span>
         </div>
 
+        <hr class="divider">
+
+        <h2 class="block-title">캐릭터 서사</h2>
         <div class="form-group">
-            <label>캐릭터 서사 (배경 설정 및 특징)</label>
-            <textarea name="lore" rows="5" required placeholder="캐릭터의 과거, 성격, 전투 스타일, 약점 등을 자세히 적을수록 AI가 정교하게 판정합니다."></textarea>
+            <label for="char-lore">배경 설정 및 전투 특징</label>
+            <textarea id="char-lore" name="lore" rows="5" required placeholder="캐릭터의 과거, 성격, 전투 스타일, 약점 등을 자세히 적을수록 AI가 정교하게 판정합니다."></textarea>
         </div>
 
-        <div class="form-group">
-            <label>스킬 1</label>
-            <input type="text" name="skill1" required placeholder="스킬 이름과 효과를 입력하세요">
-        </div>
-        <div class="form-group">
-            <label>스킬 2</label>
-            <input type="text" name="skill2" required placeholder="스킬 이름과 효과를 입력하세요">
-        </div>
-        <div class="form-group">
-            <label>스킬 3</label>
-            <input type="text" name="skill3" required placeholder="스킬 이름과 효과를 입력하세요">
-        </div>
-        <div class="form-group">
-            <label>스킬 4</label>
-            <input type="text" name="skill4" required placeholder="스킬 이름과 효과를 입력하세요">
+        <hr class="divider">
+
+        <h2 class="block-title">보유 스킬 (4개)</h2>
+        <div class="skills-grid">
+            <div class="form-group">
+                <label for="skill1">스킬 1</label>
+                <input id="skill1" type="text" name="skill1" required placeholder="스킬 이름과 효과를 입력하세요">
+            </div>
+            <div class="form-group">
+                <label for="skill2">스킬 2</label>
+                <input id="skill2" type="text" name="skill2" required placeholder="스킬 이름과 효과를 입력하세요">
+            </div>
+            <div class="form-group">
+                <label for="skill3">스킬 3</label>
+                <input id="skill3" type="text" name="skill3" required placeholder="스킬 이름과 효과를 입력하세요">
+            </div>
+            <div class="form-group">
+                <label for="skill4">스킬 4</label>
+                <input id="skill4" type="text" name="skill4" required placeholder="스킬 이름과 효과를 입력하세요">
+            </div>
         </div>
 
-        <button type="submit">캐릭터 저장하기</button>
-        <a href="{{ url_for('index') }}" style="margin-left: 15px;">취소</a>
+        <div class="actions">
+            <button type="submit" class="btn btn-submit">캐릭터 저장하기</button>
+            <a href="{{ url_for('index') }}" class="btn btn-ghost">취소</a>
+        </div>
     </form>
+</div>
 </body>
 </html>
