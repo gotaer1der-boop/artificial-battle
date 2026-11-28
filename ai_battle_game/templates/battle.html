@@ -178,6 +178,54 @@
             white-space: pre-line;
             color: #e2e8f0;
         }
+        /* AI 판정 대기 로딩 오버레이 */
+        .loading-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.82);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            padding: 20px;
+        }
+        .loading-overlay.active {
+            display: flex;
+        }
+        .loading-box {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 28px 32px;
+            text-align: center;
+            max-width: 380px;
+            width: 100%;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+        }
+        .spinner {
+            width: 42px;
+            height: 42px;
+            margin: 0 auto 16px;
+            border: 4px solid rgba(56, 189, 248, 0.25);
+            border-top-color: #38bdf8;
+            border-radius: 50%;
+            animation: spin 0.85s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .loading-title {
+            margin: 0 0 6px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: #f8fafc;
+        }
+        .loading-desc {
+            margin: 0;
+            font-size: 0.9rem;
+            color: #94a3b8;
+        }
         @media (max-width: 680px) {
             .versus-box { grid-template-columns: 1fr; }
         }
@@ -188,6 +236,14 @@
     <div class="topbar">
         <h1 style="margin: 0; font-size: 1.6rem;">⚔️ AI 배틀 아레나</h1>
         <a href="{{ url_for('index') }}" class="btn btn-ghost">홈으로</a>
+    </div>
+
+    <div id="battleLoadingOverlay" class="loading-overlay" aria-live="polite" aria-busy="true">
+        <div class="loading-box">
+            <div class="spinner"></div>
+            <p class="loading-title">잠시 기다려주세요...</p>
+            <p class="loading-desc">AI가 두 캐릭터와 스킬을 분석해 전투 로그를 작성하고 있습니다.</p>
+        </div>
     </div>
 
     {% if not battle_done %}
@@ -272,6 +328,26 @@
                 });
             }
 
+            document.addEventListener('DOMContentLoaded', function () {
+            const battleForm = document.querySelector('form[method="POST"]');
+            if (battleForm) {
+                battleForm.addEventListener('submit', function (e) {
+                    if (!validateSkills()) {
+                        e.preventDefault();
+                        return;
+                    }
+                    const overlay = document.getElementById('battleLoadingOverlay');
+                    if (overlay) {
+                        overlay.classList.add('active');
+                    }
+                    const submitBtn = battleForm.querySelector('button[type="submit"]');
+                    if (submitBtn) {
+                        submitBtn.disabled = true;
+                    }
+                });
+            }
+        });
+            
             function limitCheck(checkbox) {
                 const checked = document.querySelectorAll('input[name="skills"]:checked');
                 if (checked.length > 2) {
@@ -288,7 +364,7 @@
                 }
                 return true;
             }
-
+            
             window.addEventListener('DOMContentLoaded', updateSkills);
         </script>
     {% else %}
