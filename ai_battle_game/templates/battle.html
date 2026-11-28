@@ -58,7 +58,7 @@
             color: var(--text);
             font-size: 0.95rem;
         }
-        /* 라디오 버튼 캐릭터 카드 */
+        
         .radio-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -102,7 +102,7 @@
             font-size: 0.85rem;
             color: var(--muted);
         }
-        /* 스킬 선택 목록 */
+       
         .skill-list {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -193,7 +193,7 @@
     {% if not battle_done %}
         <form method="POST" onsubmit="return validateSkills()">
             <div class="panel">
-                <div class="section-title">1. 출전할 캐릭터 선택 (라디오 버튼)</div>
+                <div class="section-title">1. 출전할 캐릭터 선택</div>
                 <div class="radio-grid">
                     {% for char in my_characters %}
                     <div>
@@ -225,7 +225,7 @@
             </div>
 
             <div class="panel">
-                <div class="section-title">2. 전투 전술 모드 선택 (드롭다운)</div>
+                <div class="section-title">2. 전투 전술 모드 선택</div>
                 <select name="tactic_mode">
                     <option value="균형 잡힌 정면 승부" selected>균형 잡힌 정면 승부 (기본)</option>
                     <option value="초반 기습과 속공 중심">초반 기습과 속공 중심</option>
