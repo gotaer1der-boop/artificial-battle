@@ -2,61 +2,271 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <title>1:1 AI 전투</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1:1 AI 전투 — AI 배틀 아레나</title>
     <style>
-        body { font-family: sans-serif; max-width: 800px; margin: 40px auto; padding: 0 20px; }
-        .versus-box { display: flex; justify-content: space-between; background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
-        .fighter { width: 45%; text-align: center; }
-        .fighter img { width: 150px; height: 150px; object-fit: cover; border-radius: 50%; }
-        .log-box { background: #222; color: #f1f1f1; padding: 25px; border-radius: 8px; line-height: 1.7; white-space: pre-line; }
-        .winner-banner { background: #ffc107; color: #000; text-align: center; padding: 15px; font-size: 1.4em; font-weight: bold; border-radius: 8px; margin-bottom: 20px; }
-        button { padding: 12px 24px; background: #dc3545; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --surface-2: #273549;
+            --border: #334155;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --danger: #ef4444;
+            --gold: #facc15;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 880px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+        }
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+        }
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin: 0 0 14px;
+            color: var(--accent);
+        }
+        select {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            color: var(--text);
+            font-size: 0.95rem;
+        }
+        /* 라디오 버튼 캐릭터 카드 */
+        .radio-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 14px;
+        }
+        .char-radio-input {
+            display: none;
+        }
+        .char-radio-card {
+            display: block;
+            cursor: pointer;
+            background: var(--surface-2);
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+            transition: all 0.2s ease;
+        }
+        .char-radio-card:hover {
+            border-color: #64748b;
+            transform: translateY(-2px);
+        }
+        .char-radio-input:checked + .char-radio-card {
+            border-color: var(--accent);
+            background: rgba(56, 189, 248, 0.12);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+        }
+        .char-radio-card img {
+            width: 100%;
+            height: 130px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            background: #0f172a;
+        }
+        .char-name {
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 4px;
+        }
+        .char-meta {
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+        /* 스킬 선택 목록 */
+        .skill-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 12px;
+        }
+        .skill-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 14px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.15s ease;
+        }
+        .skill-option:hover {
+            border-color: var(--accent);
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 22px;
+            border-radius: 10px;
+            border: none;
+            font-weight: 700;
+            font-size: 0.95rem;
+            text-decoration: none;
+            cursor: pointer;
+            transition: 0.15s ease;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: #fff;
+        }
+        .btn-primary:hover {
+            filter: brightness(1.08);
+        }
+        .btn-ghost {
+            background: var(--surface-2);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        .versus-box {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 20px;
+            align-items: center;
+            text-align: center;
+        }
+        .fighter img {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--border);
+        }
+        .winner-banner {
+            background: linear-gradient(135deg, rgba(250, 204, 21, 0.2), rgba(245, 158, 11, 0.15));
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            padding: 18px;
+            border-radius: 14px;
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+        }
+        .log-box {
+            background: #0b1120;
+            border: 1px solid var(--border);
+            padding: 22px;
+            border-radius: 14px;
+            white-space: pre-line;
+            color: #e2e8f0;
+        }
+        @media (max-width: 680px) {
+            .versus-box { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
 <body>
-    {% if not battle_done %}
-        <h1>⚔️ 전투 출전 준비</h1>
-        <form method="POST" onsubmit="return validateSkills()">
-            <label><strong>1. 출전할 내 캐릭터 선택:</strong></label><br><br>
-            <select id="charSelect" name="my_char_id" onchange="updateSkills()" style="padding: 8px; width: 100%; margin-bottom: 20px;">
-                {% for char in my_characters %}
-                    <option value="{{ char.id }}" 
-                            data-s1="{{ char.skill1 }}" 
-                            data-s2="{{ char.skill2 }}" 
-                            data-s3="{{ char.skill3 }}" 
-                            data-s4="{{ char.skill4 }}">
-                        {{ char.name }} ({{ char.wins }}승 {{ char.losses }}패)
-                    </option>
-                {% endfor %}
-            </select>
+<div class="container">
+    <div class="topbar">
+        <h1 style="margin: 0; font-size: 1.6rem;">⚔️ AI 배틀 아레나</h1>
+        <a href="{{ url_for('index') }}" class="btn btn-ghost">홈으로</a>
+    </div>
 
-            <label><strong>2. 전투에 사용할 스킬 2개 선택:</strong></label>
-            <div id="skillCheckboxes" style="margin: 15px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px;">
-                <!-- 자바스크립트로 선택된 캐릭터의 스킬 4개 렌더링 -->
+    {% if not battle_done %}
+        <form method="POST" onsubmit="return validateSkills()">
+            <div class="panel">
+                <div class="section-title">1. 출전할 캐릭터 선택 (라디오 버튼)</div>
+                <div class="radio-grid">
+                    {% for char in my_characters %}
+                    <div>
+                        <input
+                            type="radio"
+                            id="char_{{ char.id }}"
+                            name="my_char_id"
+                            value="{{ char.id }}"
+                            class="char-radio-input"
+                            data-s1="{{ char.skill1 }}"
+                            data-s2="{{ char.skill2 }}"
+                            data-s3="{{ char.skill3 }}"
+                            data-s4="{{ char.skill4 }}"
+                            {% if loop.first %}checked{% endif %}
+                            onchange="updateSkills()"
+                        >
+                        <label for="char_{{ char.id }}" class="char-radio-card">
+                            {% if char.image_filename %}
+                                <img src="{{ url_for('static', filename='uploads/' + char.image_filename) }}" alt="{{ char.name }}">
+                            {% else %}
+                                <img src="https://via.placeholder.com/240x130?text=No+Image" alt="기본 이미지">
+                            {% endif %}
+                            <div class="char-name">{{ char.name }}</div>
+                            <div class="char-meta">ELO {{ char.elo }} · {{ char.wins }}승 {{ char.losses }}패</div>
+                        </label>
+                    </div>
+                    {% endfor %}
+                </div>
             </div>
 
-            <button type="submit">무작위 상대와 전투 시작!</button>
-            <a href="{{ url_for('index') }}" style="margin-left: 15px;">돌아가기</a>
+            <div class="panel">
+                <div class="section-title">2. 전투 전술 모드 선택 (드롭다운)</div>
+                <select name="tactic_mode">
+                    <option value="균형 잡힌 정면 승부" selected>균형 잡힌 정면 승부 (기본)</option>
+                    <option value="초반 기습과 속공 중심">초반 기습과 속공 중심</option>
+                    <option value="수비 후 역습 및 변수 창출">수비 후 역습 및 변수 창출</option>
+                </select>
+            </div>
+
+            <div class="panel">
+                <div class="section-title">3. 사용할 스킬 2개 선택 (4개 중 2개 필수)</div>
+                <div id="skillCheckboxes" class="skill-list"></div>
+            </div>
+
+            <div style="display: flex; gap: 12px; align-items: center;">
+                <button type="submit" class="btn btn-primary">🔥 무작위 상대와 전투 시작</button>
+                <a href="{{ url_for('index') }}" class="btn btn-ghost">취소</a>
+            </div>
         </form>
 
         <script>
+            function getSelectedCharRadio() {
+                return document.querySelector('input[name="my_char_id"]:checked');
+            }
+
             function updateSkills() {
-                const select = document.getElementById('charSelect');
-                const option = select.options[select.selectedIndex];
+                const selected = getSelectedCharRadio();
                 const container = document.getElementById('skillCheckboxes');
-                
+                if (!selected || !container) return;
+
                 const skills = [
-                    option.getAttribute('data-s1'),
-                    option.getAttribute('data-s2'),
-                    option.getAttribute('data-s3'),
-                    option.getAttribute('data-s4')
+                    selected.dataset.s1,
+                    selected.dataset.s2,
+                    selected.dataset.s3,
+                    selected.dataset.s4
                 ];
 
                 container.innerHTML = '';
-                skills.forEach((skill) => {
+                skills.forEach((skill, idx) => {
                     container.innerHTML += `
-                        <label style="display:block; margin-bottom: 8px; cursor:pointer;">
-                            <input type="checkbox" name="skills" value="${skill}" onclick="limitCheck(this)"> ${skill}
+                        <label class="skill-option">
+                            <input type="checkbox" name="skills" value="${skill}" id="skill_${idx}" onclick="limitCheck(this)">
+                            <span>${skill}</span>
                         </label>
                     `;
                 });
@@ -79,44 +289,50 @@
                 return true;
             }
 
-            // 페이지 로드 시 첫 번째 캐릭터 스킬 표시
-            window.onload = updateSkills;
+            window.addEventListener('DOMContentLoaded', updateSkills);
         </script>
-
     {% else %}
-        <h1>🔥 전투 결과</h1>
         <div class="winner-banner">
             🏆 승자: {{ winner_name }} 🏆
-            <div style="font-size: 0.7em; margin-top: 6px;">
-                승자 +{{ winner_delta }} ELO / 패자 {{ loser_delta }} ELO
+            {% if winner_delta is defined and loser_delta is defined %}
+                <div style="font-size: 0.85rem; margin-top: 6px; font-weight: 600;">
+                    승자 +{{ winner_delta }} ELO / 패자 {{ loser_delta }} ELO
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="panel">
+            <div class="versus-box">
+                <div class="fighter">
+                    <h3>[나] {{ my_char.name }}</h3>
+                    {% if my_char.image_filename %}
+                        <img src="{{ url_for('static', filename='uploads/' + my_char.image_filename) }}" alt="{{ my_char.name }}">
+                    {% endif %}
+                    <p class="char-meta">ELO {{ my_char.elo }}</p>
+                    <p><strong>선택 스킬</strong><br>{{ my_skills[0] }}<br>{{ my_skills[1] }}</p>
+                </div>
+                <div style="font-size: 1.6rem; font-weight: 800; color: var(--muted);">VS</div>
+                <div class="fighter">
+                    <h3>[상대] {{ opponent.name }}</h3>
+                    {% if opponent.image_filename %}
+                        <img src="{{ url_for('static', filename='uploads/' + opponent.image_filename) }}" alt="{{ opponent.name }}">
+                    {% endif %}
+                    <p class="char-meta">ELO {{ opponent.elo }}</p>
+                    <p><strong>선택 스킬</strong><br>{{ opp_skills[0] }}<br>{{ opp_skills[1] }}</p>
+                </div>
             </div>
         </div>
 
-        <div class="versus-box">
-            <div class="fighter">
-                <h3>[나] {{ my_char.name }}</h3>
-                {% if my_char.image_filename %}
-                    <img src="{{ url_for('static', filename='uploads/' + my_char.image_filename) }}">
-                {% endif %}
-                <p><strong>사용 스킬:</strong><br>{{ my_skills[0] }}<br>{{ my_skills[1] }}</p>
-            </div>
-            <div style="align-self: center; font-size: 2em; font-weight: bold;">VS</div>
-            <div class="fighter">
-                <h3>[상대] {{ opponent.name }}</h3>
-                {% if opponent.image_filename %}
-                    <img src="{{ url_for('static', filename='uploads/' + opponent.image_filename) }}">
-                {% endif %}
-                <p><strong>사용 스킬:</strong><br>{{ opp_skills[0] }}<br>{{ opp_skills[1] }}</p>
-            </div>
+        <div class="panel">
+            <div class="section-title">📜 AI 심판 전투 로그</div>
+            <div class="log-box">{{ battle_log }}</div>
         </div>
 
-        <h3>📜 AI 심판 전투 로그</h3>
-        <div class="log-box">{{ battle_log }}</div>
-
-        <div style="margin-top: 20px;">
-            <a href="{{ url_for('battle') }}"><button>다시 전투하기</button></a>
-            <a href="{{ url_for('index') }}" style="margin-left: 15px;">홈으로 돌아가기</a>
+        <div style="display: flex; gap: 12px;">
+            <a href="{{ url_for('battle') }}" class="btn btn-primary">다시 전투하기</a>
+            <a href="{{ url_for('index') }}" class="btn btn-ghost">홈으로 돌아가기</a>
         </div>
     {% endif %}
+</div>
 </body>
 </html>
